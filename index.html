@@ -182,12 +182,12 @@ body{
 .tabs{ position:relative; display:flex; gap:6px; padding:9px 12px; max-width:var(--maxw); margin:0 auto; }
 .tab{
   flex:1; appearance:none; border:1px solid transparent; cursor:pointer;
-  background:transparent; color:var(--muted); border-radius:12px; padding:9px 4px 8px;
+  background:transparent; color:var(--muted); border-radius:12px; padding:9px 2px 8px;
   font-family:"Manrope"; font-weight:700; letter-spacing:.02em; line-height:1.1;
   display:flex; flex-direction:column; align-items:center; gap:2px;
   transition:.25s;
 }
-.tab .d{ font-size:13px; }
+.tab .d{ font-size:12.5px; letter-spacing:.06em; }
 .tab .dt{ font-family:"DM Mono",monospace; font-size:10.5px; letter-spacing:.05em; opacity:.8; }
 .tab[aria-selected="true"]{
   color:var(--navy); background:linear-gradient(180deg,var(--gold-br),var(--gold));
@@ -214,6 +214,7 @@ body{
   border-radius:999px; padding:5px 11px; display:inline-flex; align-items:center; gap:6px;
 }
 .stat b{ color:#fff; font-weight:800; }
+.stat--label{ background:rgba(201,168,76,.10); border-color:rgba(201,168,76,.45); color:var(--gold-lt); }
 .stat .dot{ width:8px; height:8px; border-radius:50%; }
 
 /* filter */
@@ -404,9 +405,11 @@ body{
   <!-- ============ STICKY TABS ============ -->
   <div class="tabs-shell">
     <div class="tabs" role="tablist" aria-label="Festival days">
-      <button class="tab" role="tab" data-day="fri" aria-selected="true"><span class="d">FRIDAY</span><span class="dt">17.07</span></button>
-      <button class="tab" role="tab" data-day="sat" aria-selected="false"><span class="d">SATURDAY</span><span class="dt">18.07</span></button>
-      <button class="tab" role="tab" data-day="sun" aria-selected="false"><span class="d">SUNDAY</span><span class="dt">19.07</span></button>
+      <button class="tab tab--velo" role="tab" data-day="thu" aria-selected="false"><span class="d">THU</span><span class="dt">16.07</span></button>
+      <button class="tab" role="tab" data-day="fri" aria-selected="true"><span class="d">FRI</span><span class="dt">17.07</span></button>
+      <button class="tab" role="tab" data-day="sat" aria-selected="false"><span class="d">SAT</span><span class="dt">18.07</span></button>
+      <button class="tab" role="tab" data-day="sun" aria-selected="false"><span class="d">SUN</span><span class="dt">19.07</span></button>
+      <button class="tab tab--velo" role="tab" data-day="mon" aria-selected="false"><span class="d">MON</span><span class="dt">20.07</span></button>
     </div>
   </div>
 
@@ -446,28 +449,40 @@ body{
    fields: t(time) · title · meta(stage/team) · note · icon
    ============================================================ */
 const DAYS = [
-  { key:"fri", name:"Friday",   date:"17 July 2026", closes:"01:00" },
-  { key:"sat", name:"Saturday", date:"18 July 2026", closes:"01:00" },
-  { key:"sun", name:"Sunday",   date:"19 July 2026", closes:"00:00" },
+  { key:"thu", name:"Thursday", date:"16 July 2026", closes:null,    skybox:null,    label:"✈️ Travel & arrival day · VELO only" },
+  { key:"fri", name:"Friday",   date:"17 July 2026", closes:"01:00", skybox:"02:00", label:null },
+  { key:"sat", name:"Saturday", date:"18 July 2026", closes:"01:00", skybox:"02:00", label:null },
+  { key:"sun", name:"Sunday",   date:"19 July 2026", closes:"00:00", skybox:"01:00", label:null },
+  { key:"mon", name:"Monday",   date:"20 July 2026", closes:null,    skybox:null,    label:"✈️ Check-out & departure day · VELO only" },
 ];
 
 const EVENTS = {
+  thu:[
+    {t:"14:30",c:"mand",title:"Meet at Airport",meta:"Global + CH Talents",note:"",icon:"🛫"},
+    {t:"16:00",c:"mand",title:"Content Creation — Reel 3",meta:"Suela, Jess, Chris, Benji, Lars",note:"⚠ Tight — flight boards right after",icon:"🎬"},
+    {t:"17:15",c:"mand",title:"Flight to Brussels",meta:"Departure 17:15 · Arrival 18:35",note:"",icon:"✈️"},
+    {t:"20:00",c:"mand",title:"Welcome Dinner",meta:"Botanic Sanctuary · 20:00–22:00",note:"",icon:"🥂"},
+    {t:"23:00",c:"mand",title:"Hotel Arrival",meta:"Global + CH Talents",note:"",icon:"🏨"},
+  ],
   fri:[
     {t:"09:00",c:"mand",title:"Content Creation — Reel 1",meta:"Benji, Suela, Jess, Annachiara",note:"Chris NOT required",icon:"🎬"},
     {t:"10:00",c:"mand",title:"TML Mandatory Legal Briefing",meta:"All talents — come festival-ready",note:"",icon:"📋"},
-    {t:"11:45",c:"mand",title:"Departure for Tomorrowland",meta:"Bus departs 11:45 AM",note:"",icon:"🚌"},
+    {t:"11:00",c:"mand",title:"Content Creation — VELO Stories",meta:"All talents",note:"",icon:"🎬"},
+    {t:"12:00",c:"mand",title:"Departure for Tomorrowland",meta:"Bus departs 12:00 PM",note:"",icon:"🚌"},
     {t:"13:00",c:"mand",title:"Content Creation — Global Reel 1",meta:"Mainstage · All talents",note:"→ COMBO: Vintage Culture plays Mainstage 14:00 — stay after the shoot!",icon:"🎬"},
     {t:"14:00",c:"top",title:"Vintage Culture",meta:"Mainstage · 14:00–15:30",note:"Same location as Reel 1 → catch start before SkyBox",icon:"⭐"},
     {t:"14:00",c:"fav",title:"Juno",meta:"Celestia by Kucoin · 14:00–15:30",note:"Conflicts with SkyBox lunch",icon:"💙"},
     {t:"14:00",c:"mand",title:"SkyBox Visit & Lunch",meta:"All talents",note:"",icon:"🥂"},
     {t:"15:00",c:"mand",title:"Content Creation — Global Reel 2",meta:"Mainstage · All talents",note:"",icon:"🎬"},
     {t:"15:00",c:"fav",title:"Marsolo",meta:"Crystal Garden · 15:00–16:30",note:"Conflicts with Reel 2",icon:"💙"},
-    {t:"16:00",c:"free",title:"Explore Festival & Create Content",meta:"Free roaming",note:"",icon:"🧭"},
-    {t:"18:00",c:"mand",title:"Content Creation — Reel 1",meta:"All talents",note:"Conflicts with Max Styler",icon:"🎬"},
-    {t:"18:00",c:"fav",title:"Max Styler",meta:"Freedom by Bud · 18:00–19:30",note:"⚠ Conflicts with mandatory Reel 1",icon:"💙"},
-    {t:"19:00",c:"mand",title:"SkyBox Visit & Dinner",meta:"All talents",note:"→ COMBO: BLOND:ISH starts 19:30 at Crystal Garden — head over after dinner",icon:"🍽️"},
-    {t:"19:30",c:"top",title:"BLOND:ISH",meta:"Crystal Garden · 19:30–21:00",note:"→ Catch 2nd half after SkyBox dinner ~20:00",icon:"⭐"},
-    {t:"20:40",c:"fav",title:"Novah",meta:"Mainstage · 20:40–21:40",note:"✓ Free time",icon:"💙"},
+    {t:"16:00",c:"free",title:"Explore Festival & Create Content",meta:"Free roaming · 16:00–17:00",note:"",icon:"🧭"},
+    {t:"18:00",c:"mand",title:"Content Creation — VELO Stories",meta:"All talents",note:"Conflicts with Max Styler",icon:"🎬"},
+    {t:"18:00",c:"fav",title:"Max Styler",meta:"Freedom by Bud · 18:00–19:30",note:"⚠ Conflicts with mandatory VELO Stories",icon:"💙"},
+    {t:"19:00",c:"mand",title:"SkyBox Visit & Dinner",meta:"All talents",note:"⚠ Reel 1 follows at 20:00 — no real window for BLOND:ISH",icon:"🍽️"},
+    {t:"19:30",c:"top",title:"BLOND:ISH",meta:"Crystal Garden · 19:30–21:00",note:"⚠ Blocked: SkyBox dinner 19:00 + Reel 1 20:00 cover the whole set",icon:"⭐"},
+    {t:"20:00",c:"mand",title:"Content Creation — Reel 1",meta:"All talents",note:"⚠ Clashes with BLOND:ISH and the start of Novah",icon:"🎬"},
+    {t:"20:40",c:"fav",title:"Novah",meta:"Mainstage · 20:40–21:40",note:"⚠ Overlaps Reel 1 — catch the end from ~21:00",icon:"💙"},
+    {t:"21:00",c:"free",title:"Explore Festival & Create Content",meta:"Free roaming",note:"",icon:"🧭"},
     {t:"21:00",c:"fav",title:"Mind Against",meta:"Freedom by Bud · 21:00–22:30",note:"✓ Free time",icon:"💙"},
     {t:"21:00",c:"top",title:"Kettama b2b Michael Bibi",meta:"Crystal Garden · 21:00–23:00",note:"✓ Free — TOP priority",icon:"⭐"},
     {t:"22:00",c:"fav",title:"Da Capo b2b Caiiro b2b Enoo Napa",meta:"Melodia by Corona · 22:00–00:00",note:"✓ Free time",icon:"💙"},
@@ -478,18 +493,20 @@ const EVENTS = {
   sat:[
     {t:"11:00",c:"free",title:"Relax & Content Editing Time",meta:"Hotel",note:"",icon:"🛋️"},
     {t:"12:30",c:"mand",title:"Departure for Tomorrowland",meta:"Bus departs 12:30 PM",note:"",icon:"🚌"},
-    {t:"14:00",c:"mand",title:"Content Creation — Carousel 1 & 2",meta:"Jess, Chris, Lars",note:"→ COMBO: Likely done by 15:00 → free afternoon",icon:"🎬"},
-    {t:"15:00",c:"mand",title:"Content Creation — Carousel 1 & 2",meta:"Annachiara, Suela, Benji",note:"Chris likely free from ~15:00",icon:"🎬"},
-    {t:"15:00",c:"fav",title:"Betical",meta:"Core · 15:00–16:30",note:"Possible if Carousel done before Braza lunch",icon:"💙"},
-    {t:"16:00",c:"mand",title:"Lunch at Braza",meta:"All",note:"",icon:"🍽️"},
+    {t:"14:00",c:"mand",title:"Content Creation — Carousel 1 & 2",meta:"Jess, Chris, Annachiara",note:"→ COMBO: Likely done by 15:00 → free afternoon",icon:"🎬"},
+    {t:"15:00",c:"mand",title:"Content Creation — Carousel 1 & 2",meta:"Lars, Suela, Benji",note:"Chris likely free from ~15:00",icon:"🎬"},
+    {t:"15:00",c:"fav",title:"Betical",meta:"Core · 15:00–16:30",note:"⚠ Overlaps Braza lunch & Reel 2 at 16:00",icon:"💙"},
+    {t:"16:00",c:"mand",title:"Lunch at Braza",meta:"All · 16:00–17:00",note:"",icon:"🍽️"},
+    {t:"16:00",c:"mand",title:"Content Creation — Reel 2",meta:"All talents · 16:00–17:00",note:"",icon:"🎬"},
     {t:"17:00",c:"fav",title:"Dean Turnley",meta:"Crystal Garden · 17:00–18:30",note:"✓ Free window",icon:"💙"},
+    {t:"18:00",c:"free",title:"Explore Festival & Create Content",meta:"Free roaming",note:"",icon:"🧭"},
     {t:"18:00",c:"fav",title:"Laidback Luke",meta:"Planaxis · 18:00–19:00",note:"✓ Free",icon:"💙"},
     {t:"18:00",c:"fav",title:"Antdot",meta:"Core · 18:00–19:30",note:"✓ Free (partial)",icon:"💙"},
-    {t:"18:30",c:"top",title:"Ben Hemsley",meta:"Crystal Garden · 18:30–20:00",note:"→ COMBO: Catch first 30 min before Reel 2 at 19:00",icon:"⭐"},
-    {t:"19:00",c:"fav",title:"Meduza",meta:"Freedom by Bud · 19:00–20:00",note:"⚠ Conflicts with Reel 2",icon:"💙"},
-    {t:"19:00",c:"mand",title:"Content Creation — Reel 2",meta:"All talents",note:"",icon:"🎬"},
-    {t:"19:10",c:"fav",title:"Boris Brejcha",meta:"Mainstage · 19:10–20:10",note:"⚠ Conflicts with Reel 2",icon:"💙"},
-    {t:"19:30",c:"fav",title:"SAMM b2b Ajna",meta:"Core · 19:30–21:30",note:"Catch from ~20:30 after Reel 2",icon:"💙"},
+    {t:"18:30",c:"top",title:"Ben Hemsley",meta:"Crystal Garden · 18:30–20:00",note:"→ COMBO: Catch first 30 min before VELO Stories at 19:00",icon:"⭐"},
+    {t:"19:00",c:"mand",title:"Content Creation — VELO Stories",meta:"All talents + ITALIAN TALENTS",note:"",icon:"🎬"},
+    {t:"19:00",c:"fav",title:"Meduza",meta:"Freedom by Bud · 19:00–20:00",note:"⚠ Conflicts with VELO Stories",icon:"💙"},
+    {t:"19:10",c:"fav",title:"Boris Brejcha",meta:"Mainstage · 19:10–20:10",note:"⚠ Conflicts with VELO Stories",icon:"💙"},
+    {t:"19:30",c:"fav",title:"SAMM b2b Ajna",meta:"Core · 19:30–21:30",note:"Catch from ~20:30 after VELO Stories",icon:"💙"},
     {t:"20:00",c:"mand",title:"SkyBox Visit & Dinner",meta:"All talents",note:"",icon:"🍽️"},
     {t:"20:30",c:"fav",title:"Sam Shure",meta:"Melodia by Corona · 20:30–22:00",note:"Catch 2nd half after dinner",icon:"💙"},
     {t:"21:00",c:"free",title:"Explore Festival & Create Content",meta:"Free roaming",note:"",icon:"🧭"},
@@ -505,16 +522,24 @@ const EVENTS = {
     {t:"12:30",c:"mand",title:"Departure for Tomorrowland",meta:"Bus departs 12:30 PM",note:"",icon:"🚌"},
     {t:"14:00",c:"mand",title:"SkyBox Visit & Lunch",meta:"All talents",note:"",icon:"🥂"},
     {t:"15:00",c:"mand",title:"Content Creation — Carousel 3",meta:"All talents",note:"",icon:"🎬"},
-    {t:"16:00",c:"free",title:"Explore Festival & Create Content",meta:"Free roaming",note:"",icon:"🧭"},
-    {t:"18:00",c:"mand",title:"Content Creation — Reel 3",meta:"All talents",note:"→ COMBO: Wade at Crystal Garden 18:00 — if Reel 3 wraps ~19:00, catch last 30 min",icon:"🎬"},
+    {t:"16:00",c:"free",title:"Explore Festival & Create Content",meta:"Free roaming · 16:00–17:00",note:"",icon:"🧭"},
+    {t:"18:00",c:"mand",title:"Content Creation — Reel 3",meta:"All talents · 18:00–19:00",note:"→ COMBO: Wade at Crystal Garden 18:00 — if Reel 3 wraps ~19:00, catch last 30 min",icon:"🎬"},
     {t:"18:00",c:"top",title:"Wade",meta:"Crystal Garden · 18:00–19:30",note:"⚠ Conflicts with Reel 3 — aim for last 30 min after 19:00",icon:"⭐"},
     {t:"19:40",c:"fav",title:"SURPRISE",meta:"Mainstage · 19:40–20:40",note:"→ COMBO: Catch ~15 min before SkyBox dinner at 20:00",icon:"🎁"},
     {t:"20:00",c:"mand",title:"SkyBox Visit & Dinner",meta:"All talents",note:"",icon:"🍽️"},
-    {t:"20:40",c:"fav",title:"John Summit",meta:"Mainstage · 20:40–21:40",note:"Catch 2nd half after dinner ~21:00",icon:"💙"},
+    {t:"20:40",c:"fav",title:"John Summit",meta:"Mainstage · 20:40–21:40",note:"→ COMBO: VELO party is at Mainstage from 21:00 — he plays right there",icon:"💙"},
+    {t:"21:00",c:"free",title:"Party at Main Stage & Create Content",meta:"Mainstage · VELO",note:"→ COMBO: John Summit plays Mainstage until 21:40",icon:"🎉"},
     {t:"21:00",c:"fav",title:"ALOK: Rave The World",meta:"Freedom by Bud · 21:00–22:00",note:"✓ Free time",icon:"💙"},
     {t:"21:00",c:"fav",title:"Nico Morano b2b Xinobi",meta:"Celestia by Kucoin · 21:00–22:30",note:"✓ Free time",icon:"💙"},
     {t:"22:00",c:"top",title:"DJ Tennis b2b Vintage Culture",meta:"Crystal Garden · 22:00–23:30",note:"✓ Free — TOP priority",icon:"⭐"},
     {t:"22:50",c:"top",title:"Calvin Harris",meta:"Mainstage · 22:50–23:50",note:"✓ Free — TOP priority · Festival closes 00:00",icon:"⭐"},
+  ],
+  mon:[
+    {t:"08:00",c:"free",title:"Breakfast",meta:"Hotel · until 10:00",note:"",icon:"☕"},
+    {t:"10:00",c:"free",title:"Relax & Content Editing Time",meta:"Hotel · 10:00–11:00",note:"",icon:"🛋️"},
+    {t:"12:00",c:"mand",title:"Check Out",meta:"Hotel · 12:00",note:"⚠ NO LATE CHECK-OUT",icon:"🏨"},
+    {t:"16:00",c:"mand",title:"Content Creation — Reel 3",meta:"Suela, Chris, Benji, Lars",note:"",icon:"🎬"},
+    {t:"19:40",c:"mand",title:"Flight to Zurich",meta:"Departure 19:40 · Arrival 21:00",note:"",icon:"✈️"},
   ],
 };
 
@@ -548,11 +573,13 @@ function render(dayKey){
   const nMand = list.filter(e=>e.c==="mand").length;
   const nTop  = list.filter(e=>e.c==="top").length;
   const nFav  = list.filter(e=>e.c==="fav").length;
-  document.getElementById("dayStats").innerHTML = `
-    <span class="stat"><span class="dot" style="background:var(--mand-bd)"></span><b>${nMand}</b> mandatory</span>
-    <span class="stat"><span class="dot" style="background:var(--gold)"></span><b>${nTop}</b> top picks</span>
-    <span class="stat"><span class="dot" style="background:var(--fav-bd)"></span><b>${nFav}</b> favourites</span>
-    <span class="stat">🌙 Closes <b>${day.closes}</b></span>`;
+  const chips = [`<span class="stat"><span class="dot" style="background:var(--mand-bd)"></span><b>${nMand}</b> mandatory</span>`];
+  if(nTop) chips.push(`<span class="stat"><span class="dot" style="background:var(--gold)"></span><b>${nTop}</b> top picks</span>`);
+  if(nFav) chips.push(`<span class="stat"><span class="dot" style="background:var(--fav-bd)"></span><b>${nFav}</b> favourites</span>`);
+  if(day.closes) chips.push(`<span class="stat">🌙 Closes <b>${day.closes}</b></span>`);
+  if(day.skybox) chips.push(`<span class="stat">🥂 SkyBox till <b>${day.skybox}</b></span>`);
+  if(day.label)  chips.push(`<span class="stat stat--label">${day.label}</span>`);
+  document.getElementById("dayStats").innerHTML = chips.join("");
 
   // cards
   timeline.innerHTML = list.map((e,i)=>{
